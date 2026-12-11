@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tasks</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EBEEF1;--ink:#1A2233;--mute:#5C677B;--line:#C9D0DA;--accent:#3A35D1;--mark:#FFD84D;--late:#B3261E;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#12161F;--ink:#E6E9EF;--mute:#8D98AB;--line:#2A3242;--accent:#9A96FF;--mark:#6E5C0C;--late:#FF8A80;--on:#12161F}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,"Segoe UI",sans-serif}
+.wrap{max-width:940px;margin:0 auto;padding:44px 24px 60px;display:grid;grid-template-columns:220px 1fr;gap:52px}
+h1{font:700 clamp(42px,7vw,62px)/.95 "Bricolage Grotesque",Figtree,sans-serif;margin:0 0 14px;letter-spacing:-.02em}
+.side p{margin:0 0 4px;color:var(--mute)}
+.side .big{font:500 19px/1.3 "Bricolage Grotesque",Figtree,sans-serif;color:var(--ink);margin-bottom:28px}
+.stack{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.side button{font:inherit;background:none;border:0;padding:4px 0;color:var(--mute);cursor:pointer;text-align:left}
+.side button:hover{color:var(--ink)}
+.side button[aria-current=true]{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--accent)}
+.sub{margin-top:26px}
+.sub button{text-decoration:underline;text-underline-offset:3px;font-size:14px}
+#msg{font-size:14px;margin-top:12px}
+form{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center;padding-bottom:18px;border-bottom:2px solid var(--ink)}
+form .title{flex:1 1 100%;font:500 22px "Bricolage Grotesque",Figtree,sans-serif;background:none;border:0;color:var(--ink);padding:6px 0;min-width:0}
+form .title::placeholder{color:var(--mute)}
+input[type=date],input[type=time]{font:inherit;font-size:14px;color:var(--ink);background:none;border:1px solid var(--line);border-radius:4px;padding:5px 8px;color-scheme:light dark}
+.tog{font:inherit;font-size:14px;background:none;border:1px solid var(--line);border-radius:4px;padding:5px 10px;color:var(--mute);cursor:pointer}
+.tog[aria-pressed=true]{color:var(--ink);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+#urg[aria-pressed=true]{background:var(--mark);border-color:transparent;box-shadow:none;font-weight:600}
+.add{font:600 15px Figtree,sans-serif;background:var(--accent);color:var(--on);border:0;border-radius:4px;padding:8px 18px;cursor:pointer;margin-left:auto}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line)}
+.ck{flex:none;width:22px;height:22px;margin-top:2px;border:1.5px solid var(--ink);border-radius:3px;background:none;cursor:pointer;display:grid;place-items:center;color:var(--on);transition:background .15s}
+.ck[aria-checked=true]{background:var(--accent);border-color:var(--accent)}
+.ck svg{width:14px;height:14px;opacity:0}
+.ck[aria-checked=true] svg{opacity:1}
+.body{flex:1;min-width:0}
+.t{font-size:18px;overflow-wrap:anywhere;cursor:text;background:linear-gradient(currentColor,currentColor) no-repeat 0 58%/0 1.5px;transition:background-size .3s ease,color .3s}
+.t.u{box-shadow:inset 0 -.55em 0 var(--mark)}
+li.done .t{background-size:100% 1.5px;color:var(--mute);box-shadow:none}
+.meta{font-size:14px;color:var(--mute);margin-top:2px}
+.late{color:var(--late);font-weight:600}
+.edit{width:100%;font:inherit;font-size:18px;background:none;color:var(--ink);border:0;border-bottom:1.5px solid var(--accent);padding:0}
+.del{flex:none;background:none;border:0;color:var(--mute);cursor:pointer;font:inherit;font-size:14px;padding:2px 4px;opacity:0}
+li:hover .del,.del:focus-visible{opacity:1}
+.empty{display:block;border:0;padding:36px 0;color:var(--mute)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:720px){.wrap{grid-template-columns:1fr;gap:28px;padding:28px 18px}#nav{flex-direction:row;gap:18px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="side">
+    <h1>Tasks</h1>
+    <p class="big" id="today"></p>
+    <p id="count"></p>
+    <nav class="stack" id="nav" aria-label="Filter">
+      <button data-f="all" aria-current="true">All</button>
+      <button data-f="open">Open</button>
+      <button data-f="done">Done</button>
+    </nav>
+    <div class="stack sub">
+      <button id="test">Send test notification</button>
+      <button id="login">Enable notifications</button>
+      <button id="clear" hidden>Delete completed</button>
+      <button id="exp">Export backup</button>
+      <button id="imp">Import backup</button>
+      <input id="backupFile" type="file" accept="application/json,.json" hidden>
+    </div>
+    <p id="msg" role="status"></p>
+  </aside>
+  <main>
+    <form id="form" autocomplete="off">
+      <input class="title" type="text" id="txt" placeholder="New task" aria-label="New task" maxlength="140" required>
+      <input type="date" id="due" aria-label="Due date">
+      <input type="time" id="tm" aria-label="Due time">
+      <button type="button" class="tog" id="rep" aria-pressed="true">Remind every 2 days</button>
+      <button type="button" class="tog" id="urg" aria-pressed="false">Urgent</button>
+      <button class="add" type="submit">Add task</button>
+    </form>
+    <ul id="list"></ul>
+  </main>
+</div>
+<script src="renderer.js"></script>
+</body>
+</html>
